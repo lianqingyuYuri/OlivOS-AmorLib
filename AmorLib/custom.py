@@ -80,19 +80,27 @@ def readCustom(Plugin, Proc):
     for bot_hash in bot_info_dict:
         readCustomByBotHash(Plugin, bot_hash)
 
-
 def readCustomByBotHash(Plugin, bot_hash):
     releaseDir(Plugin.config.dataDirRoot + "/" + bot_hash)
-    customBotDir = Plugin.config.dataDirRoot + "/" + bot_hash
+    readCustomReplyByBotHash(Plugin, bot_hash)
+    readHelpDocByBotHash(Plugin, bot_hash)
+    readConsoleSwitchByBotHash(Plugin, bot_hash)
+
+def readCustomReplyByBotHash(Plugin, bot_hash):
     # 自定义回复词载入
+    customBotDir = Plugin.config.dataDirRoot + "/" + bot_hash
     customReplyFile = "customReply.json"
     customReplyPath = customBotDir + "/" + customReplyFile
     try:
         with open(customReplyPath, "r", encoding="utf-8") as customReplyPath_f:
             Plugin.custom.dictStrCustomUpdate[bot_hash].update(json.loads(customReplyPath_f.read()))
+            Plugin.custom.dictStrCustom[bot_hash].update(Plugin.custom.dictStrCustomUpdate[bot_hash])
     except:
         pass
+
+def readHelpDocByBotHash(Plugin, bot_hash):
     # 本地help文档载入
+    customBotDir = Plugin.config.dataDirRoot + "/" + bot_hash
     helpDocFile = "helpdoc.json"
     helpDocPath = customBotDir + "/" + helpDocFile
     try:
@@ -101,7 +109,10 @@ def readCustomByBotHash(Plugin, bot_hash):
             Plugin.custom.dictHelpDoc[bot_hash].update(helpDoc_this)
     except:
         pass
+
+def readConsoleSwitchByBotHash(Plugin, bot_hash):
     # 本地配置项载入
+    customBotDir = Plugin.config.dataDirRoot + "/" + bot_hash
     switchFile = "switch.json"
     switchPath = customBotDir + "/" + switchFile
     try:
@@ -111,17 +122,20 @@ def readCustomByBotHash(Plugin, bot_hash):
     except:
         pass
 
-
 def saveCustom(Plugin, Proc):
     bot_info_dict = list(Proc.Proc_data["bot_info_dict"]) + ["unity"]
     for bot_hash in bot_info_dict:
         saveCustomByBotHash(Plugin, bot_hash)
 
-
 def saveCustomByBotHash(Plugin, bot_hash):
     releaseDir(Plugin.config.dataDirRoot + "/" + bot_hash)
-    customBotDir = Plugin.config.dataDirRoot + "/" + bot_hash
+    saveCustomReplyByBotHash(Plugin, bot_hash)
+    saveHelpDocByBotHash(Plugin, bot_hash)
+    saveConsoleSwitchByBotHash(Plugin, bot_hash)
+
+def saveCustomReplyByBotHash(Plugin, bot_hash):
     # 自定义回复词保存
+    customBotDir = Plugin.config.dataDirRoot + "/" + bot_hash
     customReplyFile = "customReply.json"
     customReplyPath = customBotDir + "/" + customReplyFile
     if bot_hash not in Plugin.custom.dictStrCustomUpdate:
@@ -131,17 +145,23 @@ def saveCustomByBotHash(Plugin, bot_hash):
             json.dumps(
                 Plugin.custom.dictStrCustomUpdate[bot_hash],
                 ensure_ascii=False,
-                indent=4,
+                indent=4
             )
         )
+
+def saveHelpDocByBotHash(Plugin, bot_hash):
     # 本地help文档保存
+    customBotDir = Plugin.config.dataDirRoot + "/" + bot_hash
     helpDocFile = "helpdoc.json"
     helpDocPath = customBotDir + "/" + helpDocFile
     if bot_hash not in Plugin.custom.dictHelpDoc:
         Plugin.custom.dictHelpDoc[bot_hash] = {}
     with open(helpDocPath, "w", encoding="utf-8") as helpDocPath_f:
         helpDocPath_f.write(json.dumps(Plugin.custom.dictHelpDoc[bot_hash], ensure_ascii=False, indent=4))
+
+def saveConsoleSwitchByBotHash(Plugin, bot_hash):
     # 本地配置项保存
+    customBotDir = Plugin.config.dataDirRoot + "/" + bot_hash
     switchFile = "switch.json"
     switchPath = customBotDir + "/" + switchFile
     if bot_hash not in Plugin.custom.dictConsoleSwitch:

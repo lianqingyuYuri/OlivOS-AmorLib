@@ -21,11 +21,17 @@ from .custom import (
     has_NativeGUI,
     initCustom,
     loadCustomInto,
+    readConsoleSwitchByBotHash,
     readCustom,
     readCustomByBotHash,
+    readCustomReplyByBotHash,
+    readHelpDocByBotHash,
     releaseDir,
+    saveConsoleSwitchByBotHash,
     saveCustom,
     saveCustomByBotHash,
+    saveCustomReplyByBotHash,
+    saveHelpDocByBotHash,
 )
 from .db import DataBase, execute
 from .filter import Entry, HandlerFilter, Registry
