@@ -20,7 +20,10 @@ from .cfg import IniConfig
 from .custom import (
     has_NativeGUI,
     initCustom,
+    loadConsoleSwitchInto,
     loadCustomInto,
+    loadCustomReplyInto,
+    loadHelpDocInto,
     readConsoleSwitchByBotHash,
     readCustom,
     readCustomByBotHash,

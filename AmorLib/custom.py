@@ -171,19 +171,43 @@ def saveConsoleSwitchByBotHash(Plugin, bot_hash):
 
 
 def loadCustomInto(Plugin, Proc):
+    loadCustomReplyInto(Plugin, Proc)
+    loadHelpDocInto(Plugin, Proc)
+    loadConsoleSwitchInto(Plugin, Proc)
+
+
+def loadCustomReplyInto(Plugin, Proc):
+    # 回复词载入
     bot_info_dict = Proc.Proc_data["bot_info_dict"]
     for bot_hash in bot_info_dict:
-        # 回复词
         if bot_hash not in OlivaDiceCore.msgCustom.dictStrCustomDict:
             OlivaDiceCore.msgCustom.dictStrCustomDict[bot_hash] = {}
         for key, value in Plugin.custom.dictStrCustom[bot_hash].items():
             if key not in OlivaDiceCore.msgCustom.dictStrCustomDict[bot_hash]:
                 OlivaDiceCore.msgCustom.dictStrCustomDict[bot_hash][key] = value
-        # 帮助文档
+    if has_NativeGUI:
+        # 回复词说明
+        for key, value in Plugin.custom.dictStrCustomNote.items():
+            if key not in OlivaDiceNativeGUI.msgCustom.dictStrCustomNote:
+                OlivaDiceNativeGUI.msgCustom.dictStrCustomNote[key] = value
+    OlivaDiceCore.msgCustom.dictStrConst.update(Plugin.custom.dictStrConst)
+    OlivaDiceCore.msgCustom.dictGValue.update(Plugin.custom.dictGValue)
+    OlivaDiceCore.msgCustom.dictTValue.update(Plugin.custom.dictTValue)
+
+
+def loadHelpDocInto(Plugin, Proc):
+    # 帮助文档载入
+    bot_info_dict = Proc.Proc_data["bot_info_dict"]
+    for bot_hash in bot_info_dict:
         for key, value in Plugin.custom.dictHelpDoc[bot_hash].items():
             if key not in OlivaDiceCore.helpDocData.dictHelpDoc[bot_hash]:
                 OlivaDiceCore.helpDocData.dictHelpDoc[bot_hash][key] = value
-        # 配置项
+
+
+def loadConsoleSwitchInto(Plugin, Proc):
+    # 配置项载入
+    bot_info_dict = Proc.Proc_data["bot_info_dict"]
+    for bot_hash in bot_info_dict:
         for key, value in Plugin.custom.dictConsoleSwitch[bot_hash].items():
             if key not in OlivaDiceCore.console.dictConsoleSwitch[bot_hash]:
                 OlivaDiceCore.console.dictConsoleSwitch[bot_hash][key] = value
@@ -195,14 +219,7 @@ def loadCustomInto(Plugin, Proc):
         if key not in OlivaDiceCore.console.dictConsoleSwitchTemplate["default"]:
             OlivaDiceCore.console.dictConsoleSwitchTemplate["default"][key] = value
     if has_NativeGUI:
-        # 回复词说明
-        for key, value in Plugin.custom.dictStrCustomNote.items():
-            if key not in OlivaDiceNativeGUI.msgCustom.dictStrCustomNote:
-                OlivaDiceNativeGUI.msgCustom.dictStrCustomNote[key] = value
         # 配置项说明
         for key, value in Plugin.custom.dictConsoleSwitchNote.items():
             if key not in OlivaDiceNativeGUI.msgCustom.dictConsoleSwitchNote:
                 OlivaDiceNativeGUI.msgCustom.dictConsoleSwitchNote[key] = value
-    OlivaDiceCore.msgCustom.dictStrConst.update(Plugin.custom.dictStrConst)
-    OlivaDiceCore.msgCustom.dictGValue.update(Plugin.custom.dictGValue)
-    OlivaDiceCore.msgCustom.dictTValue.update(Plugin.custom.dictTValue)
