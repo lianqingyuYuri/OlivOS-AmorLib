@@ -33,8 +33,16 @@ def initCustom(Plugin, Proc, templateName="default"):
     if "unity" not in Plugin.custom.dictConsoleSwitchTemplate:
         Plugin.custom.dictConsoleSwitchTemplate["unity"] = {}
         Plugin.custom.dictConsoleSwitchTemplate["unity"] = copy.deepcopy(Plugin.custom.dictConsoleSwitchTemplate[templateName])
-    bot_info_list = list(Proc.Proc_data["bot_info_dict"]) + ["unity"]
-    for bot_hash in bot_info_list:
+    releaseDir(Plugin.config.dataDirRoot + "/unity")
+    switchFile = "switch.json"
+    switchPath = Plugin.config.dataDirRoot + "/" + "unity" + "/" + switchFile
+    try:
+        with open(switchPath, "r", encoding="utf-8") as switchPath_f:
+            switch_this = json.loads(switchPath_f.read())
+            Plugin.custom.dictConsoleSwitch["unity"].update(switch_this)
+    except:
+        pass
+    for bot_hash in Proc.Proc_data["bot_info_dict"]:
         releaseDir(Plugin.config.dataDirRoot + "/" + bot_hash)
         # 模板回复词载入
         Plugin.custom.dictStrCustom[bot_hash] = {}
@@ -73,18 +81,59 @@ def initCustom(Plugin, Proc, templateName="default"):
                 Plugin.custom.dictConsoleSwitch[bot_hash].update(switch_this)
         except:
             pass
+    OlivaDiceCore.msgCustom.dictStrConst.update(Plugin.custom.dictStrConst)
+    OlivaDiceCore.msgCustom.dictGValue.update(Plugin.custom.dictGValue)
 
 
 def readCustom(Plugin, Proc):
-    bot_info_dict = list(Proc.Proc_data["bot_info_dict"]) + ["unity"]
-    for bot_hash in bot_info_dict:
+    for bot_hash in Proc.Proc_data["bot_info_dict"]:
         readCustomByBotHash(Plugin, bot_hash)
+    readConsoleSwitchByBotHash(Plugin, "unity")
+
 
 def readCustomByBotHash(Plugin, bot_hash):
     releaseDir(Plugin.config.dataDirRoot + "/" + bot_hash)
     readCustomReplyByBotHash(Plugin, bot_hash)
     readHelpDocByBotHash(Plugin, bot_hash)
     readConsoleSwitchByBotHash(Plugin, bot_hash)
+
+
+def saveCustom(Plugin, Proc):
+    for bot_hash in Proc.Proc_data["bot_info_dict"]:
+        saveCustomByBotHash(Plugin, bot_hash)
+    saveConsoleSwitchByBotHash(Plugin, "unity")
+
+
+def saveCustomByBotHash(Plugin, bot_hash):
+    releaseDir(Plugin.config.dataDirRoot + "/" + bot_hash)
+    saveCustomReplyByBotHash(Plugin, bot_hash)
+    saveHelpDocByBotHash(Plugin, bot_hash)
+    saveConsoleSwitchByBotHash(Plugin, bot_hash)
+
+
+# region custom reply
+def setCustomReplyByBotHash(Plugin, bot_hash, customReplyKey, customReplyVal):
+    # 应用重定向逻辑
+    redirected_bot_hash = OlivaDiceCore.userConfig.getRedirectedBotHash(bot_hash)
+
+    if redirected_bot_hash not in Plugin.custom.dictStrCustomUpdate:
+        Plugin.custom.dictStrCustomUpdate[redirected_bot_hash] = {}
+    Plugin.custom.dictStrCustomUpdate[redirected_bot_hash][customReplyKey] = customReplyVal
+    Plugin.custom.dictStrCustom[redirected_bot_hash].update(Plugin.custom.dictStrCustomUpdate[redirected_bot_hash])
+    saveCustomReplyByBotHash(Plugin, redirected_bot_hash)
+
+
+def delCustomReplyByBotHash(Plugin, bot_hash, customReplyKey):
+    # 应用重定向逻辑
+    redirected_bot_hash = OlivaDiceCore.userConfig.getRedirectedBotHash(bot_hash)
+
+    if redirected_bot_hash not in Plugin.custom.dictStrCustomUpdate:
+        Plugin.custom.dictStrCustomUpdate[redirected_bot_hash] = {}
+    if customReplyKey in Plugin.custom.dictStrCustomUpdate[redirected_bot_hash]:
+        Plugin.custom.dictStrCustomUpdate[redirected_bot_hash].pop(customReplyKey)
+        Plugin.custom.dictStrCustom[redirected_bot_hash].update(Plugin.custom.dictStrCustomUpdate[redirected_bot_hash])
+    saveCustomReplyByBotHash(Plugin, redirected_bot_hash)
+
 
 def readCustomReplyByBotHash(Plugin, bot_hash):
     # 自定义回复词载入
@@ -98,6 +147,45 @@ def readCustomReplyByBotHash(Plugin, bot_hash):
     except:
         pass
 
+
+def saveCustomReplyByBotHash(Plugin, bot_hash):
+    # 自定义回复词保存
+    customBotDir = Plugin.config.dataDirRoot + "/" + bot_hash
+    customReplyFile = "customReply.json"
+    customReplyPath = customBotDir + "/" + customReplyFile
+    if bot_hash not in Plugin.custom.dictStrCustomUpdate:
+        Plugin.custom.dictStrCustomUpdate[bot_hash] = {}
+    with open(customReplyPath, "w", encoding="utf-8") as customReplyPath_f:
+        customReplyPath_f.write(json.dumps(Plugin.custom.dictStrCustomUpdate[bot_hash], ensure_ascii=False, indent=4))
+
+
+# endregion
+
+
+# region help doc
+def setHelpDocByBotHash(Plugin, bot_hash, helpdocKey, helpdocVal):
+    # 应用重定向逻辑
+    redirected_bot_hash = OlivaDiceCore.userConfig.getRedirectedBotHash(bot_hash)
+
+    if redirected_bot_hash not in OlivaDiceCore.helpDocData.dictHelpDoc:
+        OlivaDiceCore.helpDocData.dictHelpDoc[redirected_bot_hash] = {}
+    Plugin.custom.dictHelpDoc[redirected_bot_hash][helpdocKey] = helpdocVal
+    OlivaDiceCore.helpDocData.dictHelpDoc[redirected_bot_hash].update(Plugin.custom.dictHelpDoc[redirected_bot_hash])
+    saveHelpDocByBotHash(Plugin, redirected_bot_hash)
+
+
+def delHelpDocByBotHash(Plugin, bot_hash, helpdocKey):
+    # 应用重定向逻辑
+    redirected_bot_hash = OlivaDiceCore.userConfig.getRedirectedBotHash(bot_hash)
+
+    if redirected_bot_hash not in OlivaDiceCore.helpDocData.dictHelpDoc:
+        OlivaDiceCore.helpDocData.dictHelpDoc[redirected_bot_hash] = {}
+    if helpdocKey in OlivaDiceCore.helpDocData.dictHelpDoc[redirected_bot_hash]:
+        Plugin.custom.dictHelpDoc[redirected_bot_hash].pop(helpdocKey)
+        OlivaDiceCore.helpDocData.dictHelpDoc[redirected_bot_hash].pop(helpdocKey)
+    saveHelpDocByBotHash(Plugin, redirected_bot_hash)
+
+
 def readHelpDocByBotHash(Plugin, bot_hash):
     # 本地help文档载入
     customBotDir = Plugin.config.dataDirRoot + "/" + bot_hash
@@ -109,6 +197,54 @@ def readHelpDocByBotHash(Plugin, bot_hash):
             Plugin.custom.dictHelpDoc[bot_hash].update(helpDoc_this)
     except:
         pass
+    OlivaDiceCore.helpDocData.dictHelpDoc[bot_hash].update(Plugin.custom.dictHelpDoc[bot_hash])
+
+
+def saveHelpDocByBotHash(Plugin, bot_hash):
+    # 本地help文档保存
+    customBotDir = Plugin.config.dataDirRoot + "/" + bot_hash
+    helpDocFile = "helpdoc.json"
+    helpDocPath = customBotDir + "/" + helpDocFile
+    if bot_hash not in Plugin.custom.dictHelpDoc:
+        Plugin.custom.dictHelpDoc[bot_hash] = {}
+    with open(helpDocPath, "w", encoding="utf-8") as helpDocPath_f:
+        helpDocPath_f.write(json.dumps(Plugin.custom.dictHelpDoc[bot_hash], ensure_ascii=False, indent=4))
+
+
+# endregion
+
+
+# region console switch
+def getConsoleSwitchByHash(Plugin, switchKey, bot_hash="unity"):
+    tmp_res = None
+    if bot_hash in Plugin.custom.dictConsoleSwitch:
+        if switchKey in Plugin.custom.dictConsoleSwitch[bot_hash]:
+            tmp_res = Plugin.custom.dictConsoleSwitch[bot_hash][switchKey]
+    return tmp_res
+
+
+def setConsoleSwitchByBotHash(Plugin, bot_hash, switchKey, switchVal):
+    # 应用重定向逻辑
+    redirected_bot_hash = OlivaDiceCore.userConfig.getRedirectedBotHash(bot_hash)
+
+    if redirected_bot_hash not in Plugin.custom.dictConsoleSwitch:
+        Plugin.custom.dictConsoleSwitch[redirected_bot_hash] = {}
+    Plugin.custom.dictConsoleSwitch[redirected_bot_hash][switchKey] = switchVal
+    Plugin.custom.dictConsoleSwitch[redirected_bot_hash].update(Plugin.custom.dictConsoleSwitch[redirected_bot_hash])
+    saveConsoleSwitchByBotHash(Plugin, redirected_bot_hash)
+
+
+def delConsoleSwitchByBotHash(Plugin, bot_hash, switchKey):
+    # 应用重定向逻辑
+    redirected_bot_hash = OlivaDiceCore.userConfig.getRedirectedBotHash(bot_hash)
+
+    if redirected_bot_hash not in Plugin.custom.dictConsoleSwitch:
+        Plugin.custom.dictConsoleSwitch[redirected_bot_hash] = {}
+    if switchKey in Plugin.custom.dictConsoleSwitch[redirected_bot_hash]:
+        Plugin.custom.dictConsoleSwitch[redirected_bot_hash].pop(switchKey)
+        Plugin.custom.dictConsoleSwitch[redirected_bot_hash].update(Plugin.custom.dictConsoleSwitch[redirected_bot_hash])
+    saveConsoleSwitchByBotHash(Plugin, redirected_bot_hash)
+
 
 def readConsoleSwitchByBotHash(Plugin, bot_hash):
     # 本地配置项载入
@@ -122,42 +258,6 @@ def readConsoleSwitchByBotHash(Plugin, bot_hash):
     except:
         pass
 
-def saveCustom(Plugin, Proc):
-    bot_info_dict = list(Proc.Proc_data["bot_info_dict"]) + ["unity"]
-    for bot_hash in bot_info_dict:
-        saveCustomByBotHash(Plugin, bot_hash)
-
-def saveCustomByBotHash(Plugin, bot_hash):
-    releaseDir(Plugin.config.dataDirRoot + "/" + bot_hash)
-    saveCustomReplyByBotHash(Plugin, bot_hash)
-    saveHelpDocByBotHash(Plugin, bot_hash)
-    saveConsoleSwitchByBotHash(Plugin, bot_hash)
-
-def saveCustomReplyByBotHash(Plugin, bot_hash):
-    # 自定义回复词保存
-    customBotDir = Plugin.config.dataDirRoot + "/" + bot_hash
-    customReplyFile = "customReply.json"
-    customReplyPath = customBotDir + "/" + customReplyFile
-    if bot_hash not in Plugin.custom.dictStrCustomUpdate:
-        Plugin.custom.dictStrCustomUpdate[bot_hash] = {}
-    with open(customReplyPath, "w", encoding="utf-8") as customReplyPath_f:
-        customReplyPath_f.write(
-            json.dumps(
-                Plugin.custom.dictStrCustomUpdate[bot_hash],
-                ensure_ascii=False,
-                indent=4
-            )
-        )
-
-def saveHelpDocByBotHash(Plugin, bot_hash):
-    # 本地help文档保存
-    customBotDir = Plugin.config.dataDirRoot + "/" + bot_hash
-    helpDocFile = "helpdoc.json"
-    helpDocPath = customBotDir + "/" + helpDocFile
-    if bot_hash not in Plugin.custom.dictHelpDoc:
-        Plugin.custom.dictHelpDoc[bot_hash] = {}
-    with open(helpDocPath, "w", encoding="utf-8") as helpDocPath_f:
-        helpDocPath_f.write(json.dumps(Plugin.custom.dictHelpDoc[bot_hash], ensure_ascii=False, indent=4))
 
 def saveConsoleSwitchByBotHash(Plugin, bot_hash):
     # 本地配置项保存
@@ -170,56 +270,4 @@ def saveConsoleSwitchByBotHash(Plugin, bot_hash):
         switchPath_f.write(json.dumps(Plugin.custom.dictConsoleSwitch[bot_hash], ensure_ascii=False, indent=4))
 
 
-def loadCustomInto(Plugin, Proc):
-    loadCustomReplyInto(Plugin, Proc)
-    loadHelpDocInto(Plugin, Proc)
-    loadConsoleSwitchInto(Plugin, Proc)
-
-
-def loadCustomReplyInto(Plugin, Proc):
-    # 回复词载入
-    bot_info_dict = Proc.Proc_data["bot_info_dict"]
-    for bot_hash in bot_info_dict:
-        if bot_hash not in OlivaDiceCore.msgCustom.dictStrCustomDict:
-            OlivaDiceCore.msgCustom.dictStrCustomDict[bot_hash] = {}
-        for key, value in Plugin.custom.dictStrCustom[bot_hash].items():
-            if key not in OlivaDiceCore.msgCustom.dictStrCustomDict[bot_hash]:
-                OlivaDiceCore.msgCustom.dictStrCustomDict[bot_hash][key] = value
-    if has_NativeGUI:
-        # 回复词说明
-        for key, value in Plugin.custom.dictStrCustomNote.items():
-            if key not in OlivaDiceNativeGUI.msgCustom.dictStrCustomNote:
-                OlivaDiceNativeGUI.msgCustom.dictStrCustomNote[key] = value
-    OlivaDiceCore.msgCustom.dictStrConst.update(Plugin.custom.dictStrConst)
-    OlivaDiceCore.msgCustom.dictGValue.update(Plugin.custom.dictGValue)
-    OlivaDiceCore.msgCustom.dictTValue.update(Plugin.custom.dictTValue)
-
-
-def loadHelpDocInto(Plugin, Proc):
-    # 帮助文档载入
-    bot_info_dict = Proc.Proc_data["bot_info_dict"]
-    for bot_hash in bot_info_dict:
-        for key, value in Plugin.custom.dictHelpDoc[bot_hash].items():
-            if key not in OlivaDiceCore.helpDocData.dictHelpDoc[bot_hash]:
-                OlivaDiceCore.helpDocData.dictHelpDoc[bot_hash][key] = value
-
-
-def loadConsoleSwitchInto(Plugin, Proc):
-    # 配置项载入
-    bot_info_dict = Proc.Proc_data["bot_info_dict"]
-    for bot_hash in bot_info_dict:
-        for key, value in Plugin.custom.dictConsoleSwitch[bot_hash].items():
-            if key not in OlivaDiceCore.console.dictConsoleSwitch[bot_hash]:
-                OlivaDiceCore.console.dictConsoleSwitch[bot_hash][key] = value
-    # 全局配置项和默认配置项
-    for key, value in Plugin.custom.dictConsoleSwitch["unity"].items():
-        if key not in OlivaDiceCore.console.dictConsoleSwitch["unity"]:
-            OlivaDiceCore.console.dictConsoleSwitch["unity"][key] = value
-    for key, value in Plugin.custom.dictConsoleSwitchTemplate["default"].items():
-        if key not in OlivaDiceCore.console.dictConsoleSwitchTemplate["default"]:
-            OlivaDiceCore.console.dictConsoleSwitchTemplate["default"][key] = value
-    if has_NativeGUI:
-        # 配置项说明
-        for key, value in Plugin.custom.dictConsoleSwitchNote.items():
-            if key not in OlivaDiceNativeGUI.msgCustom.dictConsoleSwitchNote:
-                OlivaDiceNativeGUI.msgCustom.dictConsoleSwitchNote[key] = value
+# endregion

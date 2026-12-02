@@ -8,7 +8,7 @@
 @Desc      :    None
 """
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 
 STRING_ROW = list[str] | tuple[str, ...]
 import platform
@@ -18,12 +18,12 @@ is_windows = platform.system() == "Windows"
 from .base import Registerable
 from .cfg import IniConfig
 from .custom import (
+    delConsoleSwitchByBotHash,
+    delCustomReplyByBotHash,
+    delHelpDocByBotHash,
+    getConsoleSwitchByHash,
     has_NativeGUI,
     initCustom,
-    loadConsoleSwitchInto,
-    loadCustomInto,
-    loadCustomReplyInto,
-    loadHelpDocInto,
     readConsoleSwitchByBotHash,
     readCustom,
     readCustomByBotHash,
@@ -35,6 +35,9 @@ from .custom import (
     saveCustomByBotHash,
     saveCustomReplyByBotHash,
     saveHelpDocByBotHash,
+    setConsoleSwitchByBotHash,
+    setCustomReplyByBotHash,
+    setHelpDocByBotHash,
 )
 from .db import DataBase, execute
 from .filter import Entry, HandlerFilter, Registry

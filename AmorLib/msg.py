@@ -13,7 +13,7 @@ import OlivOS  # type: ignore
 
 
 class MsgEvent:
-    def __init__(self, plugin_event):
+    def __init__(self, Plugin, plugin_event):
         force_reply = False  # 是否强制回复
         # region 基本参数
         self.val = {}
@@ -44,9 +44,10 @@ class MsgEvent:
             dictTValue["tUserName"] = plugin_event.data.sender["name"]
             dictTValue["tName"] = plugin_event.data.sender["name"]
         dictTValue.update(OlivaDiceCore.msgCustom.dictGValue)
-        dictTValue = OlivaDiceCore.msgCustomManager.dictTValueInit(plugin_event, dictTValue)
-        self.dictTValue = dictTValue  # 模板变量
-        self.dictStrCustomDict = OlivaDiceCore.msgCustom.dictStrCustomDict[self.bot_hash]  # 自定义回复
+        dictTValue.update(Plugin.custom.dictTValue)
+        self.dictTValue = OlivaDiceCore.msgCustomManager.dictTValueInit(plugin_event, dictTValue)
+        self.dictStrCustom = OlivaDiceCore.msgCustom.dictStrCustomDict[self.bot_hash]  # 自定义回复
+        self.dictStrCustom.update(Plugin.custom.dictStrCustom[self.bot_hash])  # 自定义回复
         # endregion 初始化模板变量
         # region 处理回复
         """处理强制回复标识（@机器人触发）"""
@@ -165,8 +166,8 @@ class MsgEvent:
         """格式化"""
         if t_value is None:
             t_value = {}
-        if custom in self.dictStrCustomDict:
+        if custom in self.dictStrCustom:
             dictTValue = self.dictTValue
             dictTValue.update(t_value)
-            return OlivaDiceCore.msgCustomManager.formatReplySTR(self.dictStrCustomDict[custom], dictTValue, flagCross, flagSplit)
+            return OlivaDiceCore.msgCustomManager.formatReplySTR(self.dictStrCustom[custom], dictTValue, flagCross, flagSplit)
         return custom
