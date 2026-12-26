@@ -8,7 +8,7 @@
 @Desc      :    None
 """
 
-__version__ = "2.2.0"
+__version__ = "2.2.1"
 
 STRING_ROW = list[str] | tuple[str, ...]
 import platform

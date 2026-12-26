@@ -34,14 +34,19 @@ def initCustom(Plugin, Proc, templateName="default"):
         Plugin.custom.dictConsoleSwitchTemplate["unity"] = {}
         Plugin.custom.dictConsoleSwitchTemplate["unity"] = copy.deepcopy(Plugin.custom.dictConsoleSwitchTemplate[templateName])
     releaseDir(Plugin.config.dataDirRoot + "/unity")
+    # 全局配置项载入
+    Plugin.custom.dictConsoleSwitch["unity"] = {}
+    Plugin.custom.dictConsoleSwitch["unity"] = copy.deepcopy(Plugin.custom.dictConsoleSwitchTemplate[templateName])
+    customBotDir = Plugin.config.dataDirRoot + "/" + "unity"
     switchFile = "switch.json"
-    switchPath = Plugin.config.dataDirRoot + "/" + "unity" + "/" + switchFile
+    switchPath = customBotDir + "/" + switchFile
     try:
         with open(switchPath, "r", encoding="utf-8") as switchPath_f:
             switch_this = json.loads(switchPath_f.read())
             Plugin.custom.dictConsoleSwitch["unity"].update(switch_this)
     except:
         pass
+    # bot 自定义载入
     for bot_hash in Proc.Proc_data["bot_info_dict"]:
         releaseDir(Plugin.config.dataDirRoot + "/" + bot_hash)
         # 模板回复词载入
